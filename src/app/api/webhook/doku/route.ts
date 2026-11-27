@@ -2,24 +2,49 @@ import { NextRequest, NextResponse } from "next/server";
 import { settleOrderPayment } from "@/lib/payment";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
+export async function GET() {
+  return NextResponse.json({ status: "ok" }, { status: 200 });
+}
+
+export async function HEAD() {
+  return new NextResponse(null, { status: 200 });
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const payload = (await request.json()) as {
+    const rawBody = await request.text();
+    if (!rawBody || !rawBody.trim()) {
+      return NextResponse.json(
+        { status: "ok", received: true },
+        { status: 200 }
+      );
+    }
+
+    let payload: {
       order?: { invoice_number?: string };
       transaction?: { status?: string };
       invoice_number?: string;
       token_code?: string;
     };
 
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json(
+        { status: "ok", received: true },
+        { status: 200 }
+      );
+    }
+
     const invoiceNumber =
-      payload.order?.invoice_number || payload.invoice_number;
-    const tokenCode = payload.token_code;
-    const txStatus = (payload.transaction?.status || "SUCCESS").toUpperCase();
+      payload?.order?.invoice_number || payload?.invoice_number;
+    const tokenCode = payload?.token_code;
+    const txStatus = (payload?.transaction?.status || "SUCCESS").toUpperCase();
 
     if (!invoiceNumber && !tokenCode) {
       return NextResponse.json(
-        { error: "Payload webhook DOKU tidak memiliki invoice_number." },
-        { status: 400 }
+        { status: "ok", received: true },
+        { status: 200 }
       );
     }
 

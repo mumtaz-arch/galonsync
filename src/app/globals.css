@@ -13,6 +13,7 @@
 :root {
   --background: #F4F9FD;
   --foreground: #0F172A;
+  --font-plus-jakarta-sans: "Plus Jakarta Sans";
 }
 
 body {

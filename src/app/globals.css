@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-ocean-dark: #1565A8;
+  --color-ocean-light: #3B9AE1;
+  --color-canvas: #F4F9FD;
+  --color-border-soft: #DCEAF7;
+  --color-lime-cta: #C4F435;
+  --color-navy: #0F172A;
+}
+
+:root {
+  --background: #F4F9FD;
+  --foreground: #0F172A;
+}
+
+body {
+  background-color: #F4F9FD;
+  color: #0F172A;
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bg-ocean-gradient {
+  background: linear-gradient(135deg, #1565A8 0%, #3B9AE1 100%);
+}
+
+/* Hide scrollbars for horizontal building chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

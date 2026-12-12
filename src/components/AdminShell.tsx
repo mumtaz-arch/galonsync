@@ -127,8 +127,24 @@ export function AdminShell({
         </div>
       </div>
 
-      {/* Bottom Profile + Logout */}
-      <div className="p-4 border-t border-[#DCEAF7] space-y-2">
+      {/* Bottom Institutional Logos + Profile + Logout */}
+      <div className="p-4 border-t border-[#DCEAF7] space-y-2.5">
+        <div className="p-2.5 rounded-xl bg-white border border-[#DCEAF7] flex items-center justify-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logos/telkom-university.png"
+            alt="Logo Universitas Telkom"
+            className="h-8 w-auto object-contain shrink-0"
+          />
+          <div className="w-px h-6 bg-[#DCEAF7] shrink-0" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logos/fri-telkom.png"
+            alt="Logo Fakultas Rekayasa Industri"
+            className="h-6 w-auto max-w-[140px] object-contain"
+          />
+        </div>
+
         <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F9FD] border border-[#DCEAF7]">
           <div className="w-9 h-9 rounded-full bg-[#1565A8] flex items-center justify-center text-white shrink-0">
             <Store className="w-4 h-4" />
@@ -199,6 +215,21 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-2.5 px-3 py-1 rounded-xl bg-white border border-[#DCEAF7]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/telkom-university.png"
+                alt="Logo Universitas Telkom"
+                className="h-7 w-auto object-contain"
+              />
+              <div className="w-px h-5 bg-[#DCEAF7]" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/fri-telkom.png"
+                alt="Logo Fakultas Rekayasa Industri Telkom University"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
             <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[11px] font-bold text-emerald-800">

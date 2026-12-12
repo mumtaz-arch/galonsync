@@ -78,6 +78,21 @@ export default function AdminLoginPage() {
 
           {/* Brand Header */}
           <div className="flex flex-col items-center text-center mb-6">
+            <div className="flex items-center justify-center gap-3 px-4 py-2 rounded-2xl bg-[#F4F9FD] border border-[#DCEAF7] mb-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/telkom-university.png"
+                alt="Logo Universitas Telkom"
+                className="h-9 w-auto object-contain shrink-0"
+              />
+              <div className="w-px h-7 bg-[#DCEAF7] shrink-0" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/fri-telkom.png"
+                alt="Logo Fakultas Rekayasa Industri Telkom University"
+                className="h-7 w-auto max-w-[180px] object-contain"
+              />
+            </div>
             <div className="w-12 h-12 rounded-2xl bg-[#E8F3FC] border border-[#DCEAF7] flex items-center justify-center text-[#1565A8] mb-3 shadow-2xs">
               <Droplets className="w-6 h-6" />
             </div>

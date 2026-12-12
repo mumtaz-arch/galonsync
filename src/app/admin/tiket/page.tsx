@@ -8,7 +8,10 @@ import {
   CameraOff,
   Check,
   CheckCircle2,
+  Clock,
+  ExternalLink,
   Filter,
+  ImageIcon,
   Info,
   Loader2,
   QrCode,
@@ -21,6 +24,7 @@ import { toast } from "sonner";
 import { AdminShell } from "@/components/AdminShell";
 import { supabase } from "@/lib/supabase";
 import {
+  formatAuditTimestampWIB,
   formatDateTimeWIB,
   formatRupiah,
   formatTimeWIB,
@@ -51,8 +55,11 @@ export default function AdminTiketPage() {
   const [buildingFilter, setBuildingFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Detail modal
+  // Detail & Photo Lightbox modals
   const [detailOrder, setDetailOrder] = useState<OrderWithBuilding | null>(
+    null
+  );
+  const [lightboxOrder, setLightboxOrder] = useState<OrderWithBuilding | null>(
     null
   );
 
@@ -216,11 +223,11 @@ export default function AdminTiketPage() {
               <span className="text-[#1565A8]">Validasi Loket</span>
             </div>
             <h1 className="text-[24px] font-bold text-[#0F172A] tracking-tight">
-              Verifikasi Tiket QR Penukaran
+              Antrean Tiket &amp; Audit Bukti Foto Penukaran
             </h1>
             <p className="text-[14px] text-slate-500 mt-0.5">
-              Validasi token digital mahasiswa untuk pelepasan galon baru secara
-              1-on-1 swap
+              Pantau bukti foto mandiri galon kosong, cocokkan timestamp CCTV
+              lobi, atau lakukan verifikasi manual darurat
             </p>
           </div>
 
@@ -237,16 +244,17 @@ export default function AdminTiketPage() {
             <div className="lg:col-span-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#1565A8]" />
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Metode Entri Cepat
+                  <span className="w-2.5 h-2.5 rounded-xs bg-amber-500" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                    Cadangan Kamera Bermasalah
                   </span>
                 </div>
                 <h2 className="text-[18px] font-bold text-[#0F172A]">
-                  Input Manual Kode Token
+                  Verifikasi Manual (Darurat)
                 </h2>
                 <p className="text-[13px] text-slate-500 mt-1">
-                  Gunakan jika mahasiswa menyebutkan kode token tanpa memindai QR
+                  Gunakan sebagai cadangan apabila kamera HP mahasiswa
+                  bermasalah saat mengunggah foto bukti di rak lobi
                 </p>
 
                 <form
@@ -330,10 +338,11 @@ export default function AdminTiketPage() {
                   </span>
                 </div>
                 <h2 className="text-[18px] font-bold text-[#0F172A]">
-                  Pemindaian Kamera QR
+                  Verifikasi Manual (Darurat) — Scan QR
                 </h2>
                 <p className="text-[13px] text-slate-500 mt-1">
-                  Arahkan tiket QR mahasiswa ke dalam bingkai kamera
+                  Cadangan pemindaian QR langsung oleh admin jika kamera HP
+                  mahasiswa tidak dapat mengunggah bukti foto
                 </p>
 
                 {/* Viewfinder Container */}
@@ -520,6 +529,7 @@ export default function AdminTiketPage() {
                     <th className="py-3.5 px-4 font-bold">Nama Mahasiswa</th>
                     <th className="py-3.5 px-4 font-bold">Gedung / Kamar</th>
                     <th className="py-3.5 px-4 font-bold">Pembayaran</th>
+                    <th className="py-3.5 px-4 font-bold">Bukti Foto &amp; Waktu</th>
                     <th className="py-3.5 px-4 font-bold">Status</th>
                     <th className="py-3.5 px-5 font-bold text-right">Aksi</th>
                   </tr>
@@ -575,6 +585,48 @@ export default function AdminTiketPage() {
                                 : "Menunggu Bayar"}
                             </span>
                           </div>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {order.proof_photo_url ? (
+                            <button
+                              type="button"
+                              onClick={() => setLightboxOrder(order)}
+                              className="flex items-center gap-2.5 text-left group cursor-pointer"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={order.proof_photo_url}
+                                alt={`Bukti foto ${order.token_code}`}
+                                className="w-11 h-11 rounded-lg object-cover border border-[#DCEAF7] group-hover:border-[#1565A8] group-hover:ring-2 group-hover:ring-[#1565A8]/20 transition-all shrink-0"
+                              />
+                              <div className="flex flex-col">
+                                <span className="text-[11px] font-bold text-[#1565A8] group-hover:underline">
+                                  Lihat Foto Audit
+                                </span>
+                                <span className="text-[11px] font-mono text-slate-500">
+                                  {order.verified_at
+                                    ? formatAuditTimestampWIB(order.verified_at)
+                                    : "-"}
+                                </span>
+                              </div>
+                            </button>
+                          ) : isCompleted ? (
+                            <div className="flex flex-col">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                                <ImageIcon className="w-3.5 h-3.5 text-slate-400" />
+                                Verifikasi Manual
+                              </span>
+                              <span className="text-[11px] font-mono text-slate-500">
+                                {order.verified_at
+                                  ? formatAuditTimestampWIB(order.verified_at)
+                                  : "-"}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-[12px] text-slate-400">
+                              Belum diunggah
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {isCompleted ? (
@@ -683,9 +735,9 @@ export default function AdminTiketPage() {
               </div>
               {detailOrder.verified_at && (
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Waktu Diverifikasi</span>
-                  <span className="font-medium text-emerald-700">
-                    {formatDateTimeWIB(detailOrder.verified_at)}
+                  <span className="text-slate-500">Waktu Selesai (CCTV)</span>
+                  <span className="font-mono font-semibold text-emerald-700">
+                    {formatAuditTimestampWIB(detailOrder.verified_at)} WIB
                   </span>
                 </div>
               )}
@@ -695,6 +747,29 @@ export default function AdminTiketPage() {
                   {detailOrder.qty} Galon • {formatRupiah(detailOrder.total_price)}
                 </span>
               </div>
+              {detailOrder.proof_photo_url && (
+                <div className="pt-2">
+                  <span className="text-slate-500 block mb-1.5">
+                    Bukti Foto Galon Kosong
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = detailOrder;
+                      setDetailOrder(null);
+                      setLightboxOrder(target);
+                    }}
+                    className="w-full rounded-xl overflow-hidden border border-[#DCEAF7] hover:border-[#1565A8] transition-colors cursor-pointer"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={detailOrder.proof_photo_url}
+                      alt={`Bukti foto ${detailOrder.token_code}`}
+                      className="w-full h-44 object-cover"
+                    />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="pt-4 border-t border-[#DCEAF7]">
@@ -705,6 +780,95 @@ export default function AdminTiketPage() {
               >
                 Tutup
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Size Audit Photo Lightbox Modal */}
+      {lightboxOrder && lightboxOrder.proof_photo_url && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLightboxOrder(null)}
+        >
+          <div
+            className="bg-white border border-[#DCEAF7] rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-[#F4F9FD] border-b border-[#DCEAF7] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Camera className="w-4 h-4 text-[#1565A8] shrink-0" />
+                <h3 className="text-[15px] font-bold text-[#0F172A] truncate">
+                  Bukti Foto Penukaran — {lightboxOrder.token_code}
+                </h3>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <a
+                  href={lightboxOrder.proof_photo_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-8 px-2.5 rounded-lg bg-white border border-[#DCEAF7] hover:bg-[#E8F3FC] text-[#1565A8] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Buka Asli</span>
+                </a>
+                <button
+                  type="button"
+                  aria-label="Tutup Lightbox"
+                  onClick={() => setLightboxOrder(null)}
+                  className="w-8 h-8 rounded-lg hover:bg-slate-200/70 flex items-center justify-center text-slate-600 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-slate-950 flex items-center justify-center max-h-[65vh] overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lightboxOrder.proof_photo_url}
+                alt={`Bukti foto ${lightboxOrder.token_code}`}
+                className="max-h-[65vh] w-auto object-contain"
+              />
+            </div>
+
+            <div className="p-4 bg-white border-t border-[#DCEAF7] grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12px]">
+              <div className="p-2.5 rounded-xl bg-[#F4F9FD]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  Nama Mahasiswa
+                </span>
+                <span className="font-bold text-[#0F172A] mt-0.5 block truncate">
+                  {lightboxOrder.student_name}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#F4F9FD]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  Gedung / Kamar
+                </span>
+                <span className="font-bold text-[#0F172A] mt-0.5 block truncate">
+                  Gd. {parseInt(lightboxOrder.buildings?.code || "0", 10) || "-"}{" "}
+                  — {lightboxOrder.room_number}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#F4F9FD]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  Kode Token
+                </span>
+                <span className="font-mono font-bold text-[#1565A8] mt-0.5 block">
+                  {lightboxOrder.token_code}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  Timestamp CCTV
+                </span>
+                <span className="font-mono font-bold text-emerald-950 mt-0.5 block">
+                  {lightboxOrder.verified_at
+                    ? formatAuditTimestampWIB(lightboxOrder.verified_at)
+                    : "-"}
+                </span>
+              </div>
             </div>
           </div>
         </div>

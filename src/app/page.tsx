@@ -760,10 +760,10 @@ export default function HomePage() {
               </div>
               <div className="flex flex-col">
                 <span className="text-[13px] font-bold text-[#0F172A]">
-                  Bawa Galon Kosong
+                  Bawa &amp; Letakkan Galon Kosong
                 </span>
                 <span className="text-[12px] text-slate-600">
-                  Bawa 1 galon kosong ke rak penukaran lobi gedung.
+                  Bawa &amp; letakkan galon kosong di rak penukaran lobi gedung.
                 </span>
               </div>
             </div>
@@ -774,10 +774,11 @@ export default function HomePage() {
               </div>
               <div className="flex flex-col">
                 <span className="text-[13px] font-bold text-[#0F172A]">
-                  Konfirmasi QR Verifikasi
+                  Foto Live Galon Kosong di Rak
                 </span>
                 <span className="text-[12px] text-slate-600">
-                  Letakkan galon kosong di rak dan HD memindai QR pada web admin.
+                  Ambil foto live galon kosong di rak melalui halaman tiket untuk
+                  menyelesaikan penukaran secara mandiri.
                 </span>
               </div>
             </div>
@@ -791,7 +792,7 @@ export default function HomePage() {
                   Ambil Galon Baru
                 </span>
                 <span className="text-[12px] text-slate-600">
-                  Ambil 1 galon isi setelah status transaksi berubah menjadi Selesai.
+                  Ambil galon isi baru setelah status tiket berubah menjadi SELESAI.
                 </span>
               </div>
             </div>

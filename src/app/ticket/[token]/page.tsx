@@ -6,14 +6,18 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
+  Camera,
   CheckCircle2,
   Clock,
   Download,
   Headset,
   Loader2,
   RefreshCw,
+  Send,
   Share2,
+  ShieldCheck,
   Ticket,
+  X,
   Zap,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -21,6 +25,7 @@ import { toast } from "sonner";
 import { StudentShell } from "@/components/StudentShell";
 import { supabase } from "@/lib/supabase";
 import {
+  formatAuditTimestampWIB,
   formatDateTimeWIB,
   formatRupiah,
   formatTokenDisplay,
@@ -42,7 +47,19 @@ export default function TicketPage({
   const [notFound, setNotFound] = useState(false);
   const [payingDemo, setPayingDemo] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [submittingSwap, setSubmittingSwap] = useState(false);
   const qrWrapperRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreviewUrl) {
+        URL.revokeObjectURL(photoPreviewUrl);
+      }
+    };
+  }, [photoPreviewUrl]);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +152,77 @@ export default function TicketPage({
       toast.error("Gagal menghubungi server.");
     } finally {
       setPayingDemo(false);
+    }
+  }
+
+  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("File harus berupa gambar (JPG, PNG, atau WEBP).");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Ukuran foto maksimal 5 MB. Silakan ambil ulang foto.");
+      e.target.value = "";
+      return;
+    }
+
+    if (photoPreviewUrl) {
+      URL.revokeObjectURL(photoPreviewUrl);
+    }
+    setSelectedPhoto(file);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function handleClearPhoto() {
+    if (photoPreviewUrl) {
+      URL.revokeObjectURL(photoPreviewUrl);
+    }
+    setSelectedPhoto(null);
+    setPhotoPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
+  async function handleConfirmSwap() {
+    if (!order || !selectedPhoto) {
+      toast.error("Ambil foto galon kosong di rak lobi terlebih dahulu.");
+      return;
+    }
+
+    setSubmittingSwap(true);
+    try {
+      const formData = new FormData();
+      formData.append("token_code", order.token_code);
+      formData.append("photo", selectedPhoto);
+
+      const res = await fetch("/api/orders/confirm-swap", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Gagal menyelesaikan penukaran galon.");
+        return;
+      }
+
+      if (data.order) {
+        setOrder(data.order as OrderWithBuilding);
+      }
+      handleClearPhoto();
+      toast.success(
+        "Penukaran selesai! Silakan ambil galon isi baru Anda di rak lobi."
+      );
+    } catch {
+      toast.error("Gagal mengirim foto bukti. Periksa koneksi internet Anda.");
+    } finally {
+      setSubmittingSwap(false);
     }
   }
 
@@ -245,7 +333,7 @@ export default function TicketPage({
         ctx.fillStyle = "#64748B";
         ctx.font = "14px sans-serif";
         ctx.fillText(
-          "Tunjukkan tiket ini ke petugas HD di lobi asrama.",
+          "Selesaikan penukaran mandiri via foto live di halaman tiket GalonSync.",
           320,
           758
         );
@@ -356,8 +444,10 @@ export default function TicketPage({
 
               <p className="text-[13px] text-sky-100 max-w-xs mt-2.5 leading-relaxed">
                 {order.ticket_status === "COMPLETED"
-                  ? "Transaksi penukaran galon ini telah diverifikasi dan selesai."
-                  : "Tunjukkan tiket QR ini kepada petugas HD di rak penukaran lobi gedung."}
+                  ? "Penukaran mandiri telah selesai. Silakan ambil galon isi baru Anda di rak lobi."
+                  : order.payment_status === "PAID"
+                  ? "Letakkan galon kosong di rak lobi, lalu unggah foto live di bawah untuk menyelesaikan penukaran."
+                  : "Selesaikan pembayaran QRIS untuk mengaktifkan penukaran galon mandiri."}
               </p>
             </div>
           </div>
@@ -386,6 +476,156 @@ export default function TicketPage({
                   <span>Simulasi Bayar Lunas (Demo)</span>
                 </button>
               </div>
+            )}
+
+            {/* Self-Service Photo Verification Card (PAID + WAITING) */}
+            {order.payment_status === "PAID" &&
+              order.ticket_status === "WAITING" && (
+                <section className="bg-white border-2 border-[#1565A8]/25 rounded-2xl p-4 shadow-md flex flex-col gap-3.5">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#E8F3FC] text-[#1565A8] flex items-center justify-center shrink-0">
+                      <Camera className="w-5 h-5" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1565A8]">
+                        Penukaran Mandiri 1-on-1 Swap
+                      </span>
+                      <h2 className="text-[15px] font-bold text-[#0F172A] leading-snug mt-0.5">
+                        Foto Galon Kosong &amp; Selesaikan Penukaran
+                      </h2>
+                      <p className="text-[12px] text-slate-600 mt-1 leading-relaxed">
+                        Taruh {order.qty} galon kosong di rak lobi{" "}
+                        {buildingShortName}, lalu foto secara langsung sebagai
+                        bukti penukaran.
+                      </p>
+                    </div>
+                  </div>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handlePhotoChange}
+                    className="hidden"
+                  />
+
+                  {!photoPreviewUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full h-12 rounded-xl bg-[#C4F435] hover:bg-[#b5e429] text-[#0F172A] font-bold text-[14px] flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+                    >
+                      <Camera className="w-4 h-4" />
+                      <span>Ambil Foto Galon Kosong</span>
+                    </button>
+                  ) : (
+                    <div className="flex flex-col gap-3">
+                      <div className="relative rounded-xl overflow-hidden border border-[#DCEAF7] bg-slate-900">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photoPreviewUrl}
+                          alt="Preview foto galon kosong di rak lobi"
+                          className="w-full max-h-60 object-cover"
+                        />
+                        <button
+                          type="button"
+                          aria-label="Hapus foto"
+                          disabled={submittingSwap}
+                          onClick={handleClearPhoto}
+                          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={submittingSwap}
+                          onClick={() => fileInputRef.current?.click()}
+                          className="h-11 px-3.5 rounded-xl bg-[#F4F9FD] hover:bg-[#E8F3FC] border border-[#DCEAF7] text-[#1565A8] font-bold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <Camera className="w-4 h-4" />
+                          <span>Ulangi</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={submittingSwap}
+                          onClick={handleConfirmSwap}
+                          className="flex-1 h-11 rounded-xl bg-[#C4F435] hover:bg-[#b5e429] disabled:opacity-60 text-[#0F172A] font-bold text-[13px] flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                        >
+                          {submittingSwap ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <span>Mengirim Bukti...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-4 h-4" />
+                              <span>Kirim Bukti &amp; Selesaikan</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#1565A8] shrink-0" />
+                    <span>
+                      Foto &amp; waktu penukaran dicatat otomatis untuk audit
+                      CCTV lobi TJ Mart.
+                    </span>
+                  </div>
+                </section>
+              )}
+
+            {/* Completed Swap Proof Card (COMPLETED) */}
+            {order.ticket_status === "COMPLETED" && (
+              <section className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 shadow-xs flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>SELESAI</span>
+                  </div>
+                  {order.verified_at && (
+                    <span className="text-[11px] font-mono font-bold text-emerald-900">
+                      {formatAuditTimestampWIB(order.verified_at)} WIB
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-[12px] text-emerald-950 leading-relaxed">
+                  Penukaran {order.qty} galon telah selesai. Anda dapat langsung
+                  mengambil {order.qty} galon isi baru di rak lobi{" "}
+                  {buildingShortName}.
+                </p>
+
+                {order.proof_photo_url && (
+                  <a
+                    href={order.proof_photo_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-emerald-200 hover:border-emerald-400 transition-colors"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={order.proof_photo_url}
+                      alt="Bukti foto galon kosong di rak lobi"
+                      className="w-16 h-16 rounded-lg object-cover border border-[#DCEAF7] shrink-0"
+                    />
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[12px] font-bold text-[#0F172A]">
+                        Bukti Foto Galon Kosong
+                      </span>
+                      <span className="text-[11px] text-slate-600 mt-0.5">
+                        Tercatat untuk audit CCTV lobi • Ketuk untuk memperbesar
+                      </span>
+                    </div>
+                  </a>
+                )}
+              </section>
             )}
 
             {/* Digital Ticket Card */}
@@ -431,8 +671,8 @@ export default function TicketPage({
                   <Clock className="w-3.5 h-3.5" />
                   <span className="text-[11px] font-bold">
                     {order.ticket_status === "COMPLETED"
-                      ? `Diverifikasi ${order.verified_at ? formatDateTimeWIB(order.verified_at) : ""}`
-                      : "Berlaku sekali pakai • Jangan dibagikan"}
+                      ? `Selesai ${order.verified_at ? formatAuditTimestampWIB(order.verified_at) : ""}`
+                      : "Bukti transaksi digital • Cadangan verifikasi darurat Admin"}
                   </span>
                 </div>
               </div>
@@ -522,11 +762,11 @@ export default function TicketPage({
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[13px] font-bold text-[#0F172A]">
-                      Bawa Galon Kosong
+                      Bawa &amp; Letakkan Galon Kosong
                     </span>
                     <p className="text-[12px] text-slate-600 mt-0.5">
-                      Bawa {order.qty} galon kosong ke rak penukaran lobi{" "}
-                      {buildingShortName}.
+                      Bawa &amp; letakkan {order.qty} galon kosong di rak
+                      penukaran lobi {buildingShortName}.
                     </p>
                   </div>
                 </div>
@@ -537,10 +777,11 @@ export default function TicketPage({
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[13px] font-bold text-[#0F172A]">
-                      Konfirmasi QR Verifikasi
+                      Foto Live Galon Kosong di Rak
                     </span>
                     <p className="text-[12px] text-slate-600 mt-0.5">
-                      Letakkan galon kosong di rak dan HD memindai QR pada web admin
+                      Ambil foto live galon kosong di rak melalui tombol di atas
+                      untuk menyelesaikan penukaran.
                     </p>
                   </div>
                 </div>
@@ -554,8 +795,8 @@ export default function TicketPage({
                       Ambil Galon Baru
                     </span>
                     <p className="text-[12px] text-slate-600 mt-0.5">
-                      Ambil {order.qty} galon isi setelah status transaksi berubah
-                      menjadi Selesai.
+                      Ambil {order.qty} galon isi baru setelah status tiket
+                      berubah menjadi SELESAI.
                     </p>
                   </div>
                 </div>
@@ -594,12 +835,12 @@ export default function TicketPage({
             <div className="p-3.5 rounded-xl bg-[#E8F3FC]/70 border border-[#DCEAF7] flex items-start gap-2.5 mb-2">
               <Headset className="w-4 h-4 text-[#1565A8] mt-0.5 shrink-0" />
               <p className="text-[12px] text-slate-600 leading-relaxed">
-                Butuh bantuan staf lobi? Hubungi petugas HD di meja lobi{" "}
-                {buildingShortName} atau buka halaman{" "}
+                Kamera HP bermasalah atau butuh bantuan verifikasi darurat?
+                Hubungi Admin TJ Mart melalui{" "}
                 <Link href="/bantuan" className="text-[#1565A8] font-bold underline">
                   Pusat Bantuan
-                </Link>
-                .
+                </Link>{" "}
+                dengan menyertakan kode token tiket ini.
               </p>
             </div>
           </div>

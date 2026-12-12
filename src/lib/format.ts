@@ -52,6 +52,27 @@ export function getStockLevel(fullStock: number): StockLevel {
   return "TERSEDIA";
 }
 
+export function formatAuditTimestampWIB(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "-";
+  const datePart = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+  const timePart = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  })
+    .format(date)
+    .replace(/\./g, ":");
+  return `${datePart}, ${timePart}`;
+}
+
 export function formatTokenDisplay(token: string): string {
   return token.replace(/-/g, " - ");
 }

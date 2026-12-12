@@ -24,6 +24,7 @@ export interface Order {
   payment_status: PaymentStatus;
   ticket_status: TicketStatus;
   doku_invoice_number: string | null;
+  proof_photo_url?: string | null;
   created_at: string;
   verified_at: string | null;
 }

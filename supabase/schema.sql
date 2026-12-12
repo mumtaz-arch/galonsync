@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS orders (
   payment_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (payment_status IN ('PENDING', 'PAID', 'FAILED')),
   ticket_status TEXT NOT NULL DEFAULT 'WAITING' CHECK (ticket_status IN ('WAITING', 'COMPLETED')),
   doku_invoice_number TEXT,
+  proof_photo_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   verified_at TIMESTAMPTZ
 );
@@ -65,3 +66,29 @@ ON CONFLICT (token_code) DO NOTHING;
 INSERT INTO orders (token_code, building_id, student_name, room_number, qty, total_price, payment_status, ticket_status, verified_at)
 SELECT 'GS-03-851', id, 'Rizky Pratama', 'Kamar 108 (Lantai 1)', 1, 18500, 'PAID', 'COMPLETED', NOW() FROM buildings WHERE code = '03'
 ON CONFLICT (token_code) DO NOTHING;
+
+-- ============================================================================
+-- MIGRASI SELF-SERVICE SWAP (Bukti Foto Live Galon Kosong & Audit CCTV Lobi)
+-- Jalankan query di bawah ini jika tabel `orders` sudah dibuat sebelumnya:
+-- ============================================================================
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS proof_photo_url TEXT;
+
+-- Setup Supabase Storage Bucket `swap-proofs` (Public Read untuk thumbnail Admin)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('swap-proofs', 'swap-proofs', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- Kebijakan akses baca publik untuk bucket `swap-proofs`
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
+      AND policyname = 'Public read swap-proofs'
+  ) THEN
+    CREATE POLICY "Public read swap-proofs"
+      ON storage.objects FOR SELECT
+      USING (bucket_id = 'swap-proofs');
+  END IF;
+END $$;

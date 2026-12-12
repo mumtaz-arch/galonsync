@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
+  Camera,
   CheckCircle2,
   Download,
   FileCheck2,
@@ -338,6 +340,20 @@ export default function AdminRekonsiliasiPage() {
                     : "Terdapat selisih kapasitas rak — perlu pengecekan"}
                 </span>
               </div>
+              <p className="mt-2.5 text-[11px] text-slate-600 leading-relaxed flex items-start gap-1.5">
+                <Camera className="w-3.5 h-3.5 text-[#1565A8] shrink-0 mt-0.5" />
+                <span>
+                  Jika terjadi selisih galon kosong fisik vs sistem, cek bukti
+                  foto &amp; timestamp di menu{" "}
+                  <Link
+                    href="/admin/tiket"
+                    className="font-bold text-[#1565A8] underline hover:text-[#0F4C81]"
+                  >
+                    Antrean Tiket
+                  </Link>{" "}
+                  untuk audit CCTV lobi.
+                </span>
+              </p>
             </div>
             <div className="h-1.5 w-full bg-[#E8F3FC] rounded-full overflow-hidden">
               <div

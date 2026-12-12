@@ -20,15 +20,15 @@ const FAQ_ITEMS = [
   },
   {
     id: "tiket-sekali-pakai",
-    question: "Apakah tiket QR bisa dipakai lebih dari sekali?",
+    question: "Apakah tiket penukaran bisa dipakai lebih dari sekali?",
     answer:
-      "Tidak. Setiap tiket QR dan kode token penukaran hanya berlaku untuk 1 kali transaksi penukaran demi menjaga kesesuaian stok fisik galon 1-on-1 swap. Tiket yang sudah diverifikasi akan otomatis ditolak jika dipindai ulang.",
+      "Tidak. Setiap tiket hanya berlaku untuk 1 kali penukaran mandiri (1-on-1 swap) demi menjaga kesesuaian stok fisik. Setelah bukti foto galon kosong diunggah, status tiket otomatis berubah menjadi SELESAI dan tidak bisa digunakan ulang.",
   },
   {
     id: "qris-gagal",
-    question: "Bagaimana jika pembayaran QRIS gagal atau tertunda?",
+    question: "Bagaimana jika pembayaran QRIS gagal atau kamera HP bermasalah?",
     answer:
-      "Jika saldo terpotong namun tiket belum berubah menjadi Lunas, tunggu 1–2 menit untuk proses auto-settlement atau tunjukkan bukti transfer Anda kepada petugas Admin TJ Mart di lobi.",
+      "Jika saldo terpotong namun tiket belum berubah menjadi Lunas, tunggu 1–2 menit untuk auto-settlement. Apabila kamera HP bermasalah saat mengunggah foto bukti, hubungi Admin TJ Mart via WhatsApp dengan menyertakan kode token tiket untuk verifikasi darurat.",
   },
   {
     id: "harga-kuota",
@@ -91,10 +91,10 @@ export default function BantuanPage() {
               </div>
               <div className="flex flex-col pt-0.5">
                 <span className="text-[14px] font-bold text-[#0F172A]">
-                  Bawa Galon Kosong
+                  Bawa &amp; Letakkan Galon Kosong
                 </span>
                 <span className="text-[12px] text-slate-600 leading-relaxed">
-                  Bawa 1 galon kosong ke rak penukaran lobi gedung.
+                  Bawa &amp; letakkan galon kosong di rak penukaran lobi gedung.
                 </span>
               </div>
             </div>
@@ -109,10 +109,12 @@ export default function BantuanPage() {
               </div>
               <div className="flex flex-col pt-0.5">
                 <span className="text-[14px] font-bold text-[#0F172A]">
-                  Konfirmasi QR Verifikasi
+                  Foto Live Galon Kosong di Rak
                 </span>
                 <span className="text-[12px] text-slate-600 leading-relaxed">
-                  Letakkan galon kosong di rak dan HD memindai QR pada web admin.
+                  Ambil foto live galon kosong di rak melalui halaman tiket untuk
+                  menyelesaikan penukaran secara mandiri (tercatat untuk audit
+                  CCTV lobi).
                 </span>
               </div>
             </div>
@@ -127,8 +129,8 @@ export default function BantuanPage() {
                   Ambil Galon Baru
                 </span>
                 <span className="text-[12px] text-slate-600 leading-relaxed">
-                  Ambil 1 galon isi setelah status transaksi berubah menjadi
-                  Selesai.
+                  Ambil galon isi baru setelah status tiket berubah menjadi
+                  SELESAI.
                 </span>
               </div>
             </div>
@@ -188,8 +190,8 @@ export default function BantuanPage() {
                 Butuh bantuan lebih lanjut?
               </h2>
               <p className="text-[12px] text-slate-600 leading-relaxed">
-                Petugas lobi dan tim operasional TJ Mart siap membantu penukaran
-                galon Anda.
+                Tim operasional Admin TJ Mart siap membantu jika terjadi kendala
+                pembayaran atau verifikasi foto penukaran galon.
               </p>
             </div>
           </div>

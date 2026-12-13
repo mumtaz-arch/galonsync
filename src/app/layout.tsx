@@ -1,11 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { PwaRegistrar } from "@/components/PwaRegistrar";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "GalonSync — Pemesanan & Penukaran Galon Asrama Telkom University",
   description:
     "Layanan pemesanan galon isi ulang real-time dan verifikasi tiket QR mandiri 1-on-1 swap untuk penghuni Asrama Telkom University & TJ Mart.",
+  applicationName: "GalonSync",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "GalonSync",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
@@ -38,6 +53,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-screen bg-[#F4F9FD] text-[#0F172A] antialiased"
       >
+        <PwaRegistrar />
         {children}
         <Toaster
           position="top-center"
